@@ -1,0 +1,64 @@
+app-id: ${FORGE_APP_ID}
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.openjdk17
+
+command: /app/share/forge/forge.sh
+
+modules:
+  - name: openjdk
+    buildsystem: simple
+    build-commands:
+      - /usr/lib/sdk/openjdk17/install.sh
+
+  - name: forge-tarball
+    buildsystem: simple
+    sources:
+    - type: archive
+      url: ${FORGE_URL}
+      sha256: ${FORGE_SHA}
+      dest: forge
+      strip-components: 0
+    build-commands:
+      - install -d ${FLATPAK_DEST}/share/forge
+      - cp -av ./forge/* ${FLATPAK_DEST}/share/forge/
+  - name: desktop-files
+    buildsystem: simple
+    sources:
+      - type: file
+        path: AppIcon.png
+    build-commands:
+      - install -d ${FLATPAK_DEST}/share/applications
+      - | # forge desktop launcher
+        cat > ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop <<EOF
+        [Desktop Entry]
+        Name=${FORGE_LAUNCHER} (Desktop)
+        Exec=${FLATPAK_DEST}/share/forge/forge.sh
+        Type=Application
+        Icon=${FLATPAK_ID}
+        Categories=Game;
+        EOF
+      - | # forge adventure launcher
+        cat > /app/share/applications/${FLATPAK_ID}.adventure.desktop <<EOF
+        [Desktop Entry]
+        Name=${FORGE_LAUNCHER} (Adventure)
+        Exec=${FLATPAK_DEST}/share/forge/forge-adventure.sh
+        Type=Application
+        Icon=${FLATPAK_ID}
+        Categories=Game;
+        EOF
+      - chmod 644 ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop
+      - chmod 644 ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.adventure.desktop
+      - install -Dm644 AppIcon.png ${FLATPAK_DEST}/share/icons/hicolor/128x128/apps/${FLATPAK_ID}.png
+
+finish-args:
+  - --env=PATH=/app/jre/bin:/app/bin:/usr/bin
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=host

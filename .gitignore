@@ -1,0 +1,4 @@
+.flatpak-builder
+build-dir
+com.github.CardForge.Forge.yml
+com.github.CardForge.Forge.Snapshot.yml
