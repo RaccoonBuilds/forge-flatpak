@@ -5,7 +5,7 @@ sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.openjdk17
 
-command: /app/share/forge/forge.sh
+command: forge.sh
 
 modules:
   - name: openjdk
@@ -24,6 +24,8 @@ modules:
     build-commands:
       - install -d ${FLATPAK_DEST}/share/forge
       - cp -av ./forge/* ${FLATPAK_DEST}/share/forge/
+      - install -Dm755 ./forge/forge.sh ${FLATPAK_DEST}/bin/forge.sh
+      
   - name: desktop-files
     buildsystem: simple
     sources:
@@ -35,13 +37,13 @@ modules:
         cat > ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop <<EOF
         [Desktop Entry]
         Name=${FORGE_LAUNCHER} (Desktop)
-        Exec=${FLATPAK_DEST}/share/forge/forge.sh
+        Exec=forge.sh
         Type=Application
         Icon=${FLATPAK_ID}
         Categories=Game;
         EOF
       - | # forge adventure launcher
-        cat > /app/share/applications/${FLATPAK_ID}.adventure.desktop <<EOF
+        cat > ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.adventure.desktop <<EOF
         [Desktop Entry]
         Name=${FORGE_LAUNCHER} (Adventure)
         Exec=${FLATPAK_DEST}/share/forge/forge-adventure.sh
@@ -61,4 +63,5 @@ finish-args:
   - --socket=fallback-x11
   - --socket=pulseaudio
   - --device=dri
-  - --filesystem=host
+  - --filesystem=xdg-data/forge
+  - --filesystem=xdg-documents:ro
